@@ -1,4 +1,5 @@
 """Carga del modelo: un joblib con el payload {"modelo", "variables", "version"} (B3)."""
+
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -24,6 +25,7 @@ class ModeloCargado:
     version: str
 
 
+@lru_cache
 def cargar_modelo(ruta: Path = RUTA_MODELO) -> ModeloCargado:
     """Carga el payload una sola vez y comprueba que es compatible."""
     # TODO B3:
@@ -33,4 +35,27 @@ def cargar_modelo(ruta: Path = RUTA_MODELO) -> ModeloCargado:
     #   - si el payload no es un dict con CLAVES_PAYLOAD, o sus variables no son
     #     exactamente VARIABLES: ModeloIncompatible;
     #   - devuelve ModeloCargado(modelo=..., version=...).
-    raise NotImplementedError("TODO B3: cargar_modelo")
+    mensaje_error = "Para generarlo,uv run entrenar"
+    if not ruta.exists():
+        raise FileNotFoundError(mensaje_error)
+    # NOTA IMP:Qué es el payload: es lo que hay dentro del fichero .joblib. En las prácticas anteriores el joblib guardaba solo el modelo.
+    # Aquí train.py guarda un diccionario con tres cosas: joblib.dump({"modelo": modelo, "variables": VARIABLES, "version": VERSION_MODELO}, ruta)
+    payload = joblib.load(ruta)
+
+    if not isinstance(payload, dict):  # comprobar que es un dict
+        raise ModeloIncompatible("el modelo no es un diccionario")
+
+    for clave in CLAVES_PAYLOAD:  # comprobar que es tiene dentro CLAVES_PAYLOAD
+        if clave not in payload:
+            raise ModeloIncompatible(f"La clave {clave} no está en el payload")
+
+    if (
+        payload["variables"] != VARIABLES
+    ):  # comprobar que sus variables son exactamente VARIABLES
+        raise ModeloIncompatible(
+            f"el modelo usa {payload['variables']} y debe usar {VARIABLES}"
+        )
+
+    modelo = payload["modelo"]
+    version = payload["version"]
+    return ModeloCargado(modelo, version)

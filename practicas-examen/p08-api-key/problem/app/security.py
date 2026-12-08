@@ -23,4 +23,11 @@ def verificar_api_key(x_api_key: Annotated[str | None, Header()] = None) -> None
     #   Compara con secrets.compare_digest sobre bytes (.encode()), no con ==.
     #   Si todo es correcto, no devuelvas nada: la peticion sigue su camino.
     #   Comprobacion: tests/test_seguridad.py (bloque TODO 2 y 3)
-    raise NotImplementedError("TODO 2: verificar_api_key")
+    api_key = obtener_api_key()
+    #if api_key != x_api_key or api_key is None or x_api_key is None :
+    #   raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZE, detail = MENSAJE_NO_AUTORIZADO)
+    #NOTA: me piden que no use == o !=,por lo que 
+    if api_key is None or x_api_key is None:                     # no hay clave configurada o no mandan cabecera
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=MENSAJE_NO_AUTORIZADO)
+    if not secrets.compare_digest(x_api_key.encode(), api_key.encode()):   # no coinciden
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=MENSAJE_NO_AUTORIZADO)

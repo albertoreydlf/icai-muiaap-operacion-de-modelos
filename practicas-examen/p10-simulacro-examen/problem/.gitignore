@@ -11,3 +11,9 @@ wheels/
 
 # Caches
 .pytest_cache/
+
+#variables de entorno
+.env
+
+#modelos generados
+models/

@@ -47,7 +47,28 @@ def traducir_errores(error: ValidationError) -> list[str]:
     #   - Pydantic antepone "Value error, " a los ValueError de tus
     #     validadores: quitalo (investiga str.removeprefix).
     #   Comprobacion: tests/test_gateway.py::test_traducir_*
-    raise NotImplementedError("TODO 1: traducir_errores")
+#explicacion pq no se entiende nada:Qué es error.errors(): una lista con un diccionario por cada error. Por ejemplo, 
+# con adultos=0 y 4 adultos + 4 niños saldría algo así:
+#[
+#    {"loc": ("adultos",), "msg": "Input should be greater than or equal to 1", ...},
+#    {"loc": (),           "msg": "Value error, Una habitacion admite como maximo 6 huespedes ...", ...},
+#]
+#"loc" → qué campo ha fallado, dentro de una tupla. El primero es "adultos". En el segundo está vacío () porque es el 
+# error del model_validator, que no es de un campo concreto.
+#La etiqueta sale de ETIQUETAS (el diccionario de arriba): ETIQUETAS["adultos"] da "Adultos". 
+#Si loc está vacío, la etiqueta es "Reserva"
+    mensajes = []
+    for detalle in error.errors():                       # recorremos la lista de diccionarios
+        if detalle["loc"]:                               # si tiene campo.Devuelve p.ej,("adultos",),que es una tupla con el nombre del campo dentro
+            etiqueta = ETIQUETAS[detalle["loc"][0]]      # detalle["loc"] devuelve una tupla.Con [0] accedemos a su primer elemento("adultos")
+        else:                                            # loc vacio = error del model_validator
+            etiqueta = "Reserva"
+        texto = detalle["msg"].removeprefix("Value error, ")   # accedo a la clave "msg" del dict,que me devuelve su key(el mensaje)
+        #.removeprefix hace lit eso,si empieza por "Value error, " lo quita del string,y si no empieza por eso lo deja igual
+        mensajes.append(f"{etiqueta}: {texto}") 
+    return mensajes
+
+
 
 
 def consultar_modelo(valores: dict) -> Respuesta:
@@ -61,4 +82,16 @@ def consultar_modelo(valores: dict) -> Respuesta:
     #      usuario el texto de la excepcion: puede contener rutas internas;
     #   3) si todo va bien, Respuesta(ok=True, prediccion=...).
     #   Comprobacion: tests/test_gateway.py::test_consulta_* y test_modelo_no_disponible_*
-    raise NotImplementedError("TODO 2: consultar_modelo")
+    try:
+        campos = ReservaEntrada(**valores)
+    except ValidationError as error:
+        return Respuesta(ok=False, errores = traducir_errores(error))
+
+    try: 
+        prediction = predecir(campos)
+        return Respuesta(ok=True, prediccion = prediction) #no es prediction.prediccion_salida porque prediccion = debe de devolver el objeto entero(objeto PrediccionSalida,con sus campos,no solo el campo de la prob numerica)
+    except (FileNotFoundError, ArtefactoIncompatible, ValidationError):
+        #return MENSAJE_MODELO_NO_DISPONIBLE        MAL!debe devolver un obj del tipo "Respuesta".Además,
+        #errores: list[str] = field(default_factory=list), por lo que MENSAJE_MODELO_NO_DISPONIBLE debe ir dentro de una lista
+        return Respuesta(ok=False, errores=[MENSAJE_MODELO_NO_DISPONIBLE] )
+

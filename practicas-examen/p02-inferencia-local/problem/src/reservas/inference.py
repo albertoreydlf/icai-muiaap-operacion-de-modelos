@@ -11,7 +11,13 @@ def clasificar_riesgo(probabilidad: float) -> str:
     # TODO: usa las constantes UMBRAL_MEDIO y UMBRAL_ALTO (no escribas los
     #   numeros a mano). Fijate en los limites: 0.3 ya es "medio".
     #   Comprobacion: tests/test_inference.py::test_clasificar_riesgo
-    raise NotImplementedError("TODO: clasificar_riesgo")
+    if probabilidad < UMBRAL_MEDIO:
+        return "bajo"
+    elif probabilidad < UMBRAL_ALTO:
+        return "medio"
+    else:
+        return "alto"
+
 
 
 def predecir(datos: dict) -> dict:
@@ -20,4 +26,10 @@ def predecir(datos: dict) -> dict:
     #   clase 1 (cancelada) con predict_proba(fila)[0][1]. Conviertela a float
     #   de Python, redondea a 4 decimales y anade el riesgo.
     #   Comprobacion: tests/test_inference.py::test_predecir_*
-    raise NotImplementedError("TODO: predecir")
+    fila = preparar_fila(datos)
+    modelo = cargar_modelo()
+    prob = float(modelo.predict_proba(fila)[0][1])
+    prob_4dec = round(prob,4)
+    riesgo = clasificar_riesgo(prob_4dec)
+    #tiene que devolver un diccionario
+    return {"probabilidad_cancelacion" :prob_4dec, "riesgo": riesgo}

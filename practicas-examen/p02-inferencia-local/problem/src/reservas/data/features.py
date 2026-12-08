@@ -21,7 +21,28 @@ def validar_campos(datos: dict) -> None:
     #   de `datos` no estan en VARIABLES. Si hay alguna, lanza ValueError con un
     #   mensaje que incluya sus nombres (el usuario tiene que saber que corregir).
     #   Comprobacion: tests/test_features.py::test_validar_campos_*
-    raise NotImplementedError("TODO: validar_campos")
+    #comprobar que algo no esté en una lista O diccionario :not in
+    variables_sobrantes = []
+    for clave in datos:
+        if clave not in VARIABLES:
+            variables_sobrantes.append(clave)
+
+    variables_faltantes = []
+    for variable in VARIABLES:
+        if variable not in datos:
+            variables_faltantes.append(variable)
+
+    mensaje = ""
+    if len(variables_sobrantes) > 0:
+        mensaje += f"sobran los campos {variables_sobrantes} "
+
+    if len(variables_faltantes)>0:
+        mensaje += f"faltan los campos {variables_faltantes}"
+
+    if mensaje:
+        raise ValueError(mensaje)
+
+
 
 
 def preparar_fila(datos: dict) -> pd.DataFrame:
@@ -30,4 +51,9 @@ def preparar_fila(datos: dict) -> pd.DataFrame:
     #   columns=VARIABLES. El modelo se entreno con ese orden: un diccionario
     #   puede llegar desordenado y no debe importar.
     #   Comprobacion: tests/test_features.py::test_preparar_fila_*
-    raise NotImplementedError("TODO: preparar_fila")
+    validar_campos(datos)
+    valores = []
+    for variable in VARIABLES:
+        valores.append(datos[variable])
+    df = pd.DataFrame([valores],columns=VARIABLES)
+    return df

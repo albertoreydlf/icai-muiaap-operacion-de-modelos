@@ -25,7 +25,14 @@ class ReservaEntrada(BaseModel):
     #   muestre al pulsar "Try it out". Investiga el parametro
     #   json_schema_extra de ConfigDict y la clave "examples" (una lista).
     #   Comprobacion: tests/test_documentacion.py::test_reserva_entrada_tiene_un_ejemplo_valido
-    model_config = ConfigDict(extra="forbid")
+
+    #nota:json_schema_extra va dentro de configDict,y acepta dos tipos de valores,dict y Callable. En este caso será un dict con el ejemplo
+    # La clave "examples" tiene formato obligatorio de lista. Debe ser siempre una list que contenga uno o varios diccionarios
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples" :[EJEMPLO_RESERVA]
+            })
 
     antelacion_dias: int = Field(ge=0, le=365, description="Dias entre la reserva y la llegada")
     noches: int = Field(ge=1, le=30)

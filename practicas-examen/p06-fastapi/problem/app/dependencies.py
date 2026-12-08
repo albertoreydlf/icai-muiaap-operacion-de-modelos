@@ -17,8 +17,8 @@ def obtener_artefacto() -> Artefacto:
     # TODO 3: devuelve el artefacto usando la funcion del backend que ya lo
     #   carga una sola vez. No vuelvas a leer el joblib aqui.
     #   Comprobacion: tests/test_api.py::test_obtener_artefacto_devuelve_el_artefacto_real
-    raise NotImplementedError("TODO 3: obtener_artefacto")
-
+    return cargar_modelo() #tiene como parametro predeterminado la ruta del artefacto,no hace falta pasarle nada.Esta func llama a cargar artefacto,que hace return artefacto(objeto con modelo =...,artefacto=...)
+    # sin ruta usa la de por defecto, y lru_cache hace que se cargue una vez
 
 # (HECHO) Tipo para declarar en una ruta "necesito el artefacto". Ejemplo:
 #     def mi_ruta(artefacto: ArtefactoDep): ...
