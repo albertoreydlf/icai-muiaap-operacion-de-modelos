@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[oc]
+.pytest_cache/
+
+# Entornos virtuales (se recrean con uv sync)
+.venv
+
+
+# Temporales de pytest
+.pytest_tmp/
+
+#Fichero de variables secretas
+.env
+
+#Modelos creados
+models/
+

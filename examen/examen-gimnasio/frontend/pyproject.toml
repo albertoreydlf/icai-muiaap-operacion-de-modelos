@@ -1,0 +1,13 @@
+[project]
+name = "gimnasio-frontend"
+version = "1.0.0"
+description = "Interfaz Streamlit del modelo de bajas (HECHO)"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx",
+    "python-dotenv",
+    "streamlit",
+]
+
+[tool.uv]
+package = false
