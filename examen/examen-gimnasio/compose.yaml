@@ -1,0 +1,21 @@
+# Stack completo del examen (HECHO, no tocar)
+#   docker compose up --build
+# Lee API_KEY del fichero .env de esta carpeta (copia .env.example a .env).
+services:
+  backend:
+    build: ./backend          # usa backend/Dockerfile (lo escribes tu)
+    ports:
+      - "8000:8000"
+    environment:
+      API_KEY: ${API_KEY:?Define API_KEY en el fichero .env}
+
+  frontend:
+    build: ./frontend         # usa frontend/Dockerfile (hecho)
+    ports:
+      - "8501:8501"
+    environment:
+      # Dentro de la red de compose el backend se llama como su servicio
+      API_URL: http://backend:8000
+      API_KEY: ${API_KEY:?Define API_KEY en el fichero .env}
+    depends_on:
+      - backend
